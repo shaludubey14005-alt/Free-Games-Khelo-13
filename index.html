@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DATA REWARD - Mini Games</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#0b1020;
+  color:white;
+}
+header{
+  background:#151d38;
+  padding:18px;
+  text-align:center;
+  font-size:25px;
+  font-weight:bold;
+  color:#00eaff;
+}
+.container{max-width:600px;margin:auto;padding:15px}
+.card{
+  background:#151d38;
+  padding:20px;
+  border-radius:18px;
+  margin:15px 0;
+  box-shadow:0 5px 20px #0005;
+}
+input,button{
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+}
+input{background:#fff;color:#111}
+button{
+  background:#00d9ff;
+  color:#001018;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{opacity:.85}
+.hidden{display:none}
+.games{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.game{
+  background:#202a4b;
+  padding:18px 10px;
+  border-radius:15px;
+  text-align:center;
+  cursor:pointer;
+}
+.game span{font-size:35px;display:block;margin-bottom:8px}
+#gameArea{text-align:center}
+.big{
+  font-size:40px;
+  font-weight:bold;
+  margin:20px;
+}
+.msg{color:#00eaff;text-align:center}
+</style>
+</head>
+
+<body>
+
+<header>🎮 DATA REWARD</header>
+
+<div class="container">
+
+<!-- SIGNUP -->
+<div id="signup" class="card">
+  <h2>👤 Create Account</h2>
+
+  <input id="name" type="text" placeholder="Enter your name">
+  <input id="email" type="email" placeholder="Enter Gmail">
+  <input id="phone" type="tel" placeholder="Enter phone number">
+
+  <button onclick="sendOTP()">📱 Send OTP</button>
+
+  <div id="otpBox" class="hidden">
+    <input id="otp" type="number" placeholder="Enter OTP">
+    <button onclick="verifyOTP()">✅ Verify OTP</button>
+  </div>
+
+  <p id="signupMsg" class="msg"></p>
+</div>
+
+<!-- HOME -->
+<div id="home" class="hidden">
+
+  <div class="card">
+    <h2>Welcome, <span id="userName"></span> 👋</h2>
+    <p>🏆 Your Score: <b id="score">0</b></p>
+  </div>
+
+  <div class="card">
+    <h2>🎮 Mini Games</h2>
+
+    <div class="games">
+
+      <div class="game" onclick="openGame('tap')">
+        <span>👆</span>Tap Challenge
+      </div>
+
+      <div class="game" onclick="openGame('guess')">
+        <span>🔢</span>Number Guess
+      </div>
+
+      <div class="game" onclick="openGame('coin')">
+        <span>🪙</span>Coin Flip
+      </div>
+
+      <div class="game" onclick="openGame('dice')">
+        <span>🎲</span>Dice Roll
+      </div>
+
+      <div class="game" onclick="openGame('reaction')">
+        <span>⚡</span>Reaction
+      </div>
+
+      <div class="game" onclick="openGame('math')">
+        <span>🧮</span>Math Quiz
+      </div>
+
+      <div class="game" onclick="openGame('color')">
+        <span>🎨</span>Color Game
+      </div>
+
+      <div class="game" onclick="openGame('memory')">
+        <span>🧠</span>Memory
+      </div>
+
+      <div class="game" onclick="openGame('rps')">
+        <span>✊</span>Rock Paper
+      </div>
+
+      <div class="game" onclick="openGame('lucky')">
+        <span>🍀</span>Lucky Number
+      </div>
+
+    </div>
+  </div>
+
+  <div id="gameArea" class="card hidden"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let currentScore=0;
+let generatedOTP="";
+
+/* SIGNUP */
+
+function sendOTP(){
+
+  let name=document.getElementById("name").value.trim();
+  let email=document.getElementById("email").value.trim();
+  let phone=document.getElementById("phone").value.trim();
+
+  if(!name || !email || !phone){
+    document.getElementById("signupMsg").innerText=
+      "⚠️ Please fill all details";
+    return;
+  }
+
+  if(!email.toLowerCase().endsWith("@gmail.com")){
+    document.getElementById("signupMsg").innerText=
+      "⚠️ Please enter a Gmail address";
+    return;
+  }
+
+  /* DEMO OTP */
+  generatedOTP=
+    Math.floor(100000+Math.random()*900000).toString();
+
+  console.log("DEMO OTP:",generatedOTP);
+
+  document.getElementById("otpBox").classList.remove("hidden");
+
+  document.getElementById("signupMsg").innerText=
+    "Demo OTP generated. Check browser console.";
+}
+
+
+function verifyOTP(){
+
+  let otp=document.getElementById("otp").value;
+
+  if(otp!==generatedOTP){
+    document.getElementById("signupMsg").innerText=
+      "❌ Wrong OTP";
+    return;
+  }
+
+  let name=document.getElementById("name").value;
+
+  document.getElementById("signup").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+
+  document.getElementById("userName").innerText=name;
+}
+
+
+/* SCORE */
+
+function addScore(points){
+  currentScore+=points;
+  document.getElementById("score").innerText=currentScore;
+}
+
+
+/* GAME OPEN */
+
+function openGame(game){
+
+  let area=document.getElementById("gameArea");
+
+  area.classList.remove("hidden");
+
+  if(game==="tap") tapGame();
+  if(game==="guess") guessGame();
+  if(game==="coin") coinGame();
+  if(game==="dice") diceGame();
+  if(game==="reaction") reactionGame();
+  if(game==="math") mathGame();
+  if(game==="color") colorGame();
+  if(game==="memory") memoryGame();
+  if(game==="rps") rpsGame();
+  if(game==="lucky") luckyGame();
+
+}
+
+
+/* 1 TAP */
+
+function tapGame(){
+
+let taps=0;
+
+document.getElementById("gameArea").innerHTML=`
+<h2>👆 Tap Challenge</h2>
+<p>Tap 20 times!</p>
+<div class="big" id="tapCount">0</div>
+<button onclick="tapNow()">TAP!</button>
+`;
+
+window.tapNow=function(){
+
+ taps++;
+
+ document.getElementById("tapCount").innerText=taps;
+
+ if(taps===20){
+   addScore(10);
+   alert("🎉 +10 points!");
+   openGame("tap");
+ }
+}
+
+}
+
+
+/* 2 GUESS */
+
+function guessGame(){
+
+let number=Math.floor(Math.random()*10)+1;
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🔢 Number Guess</h2>
+<p>Guess number between 1-10</p>
+<input id="guessInput" type="number">
+<button onclick="checkGuess()">Guess</button>
+<p id="guessResult"></p>
+`;
+
+window.checkGuess=function(){
+
+let x=Number(document.getElementById("guessInput").value);
+
+if(x===number){
+ addScore(10);
+ document.getElementById("guessResult").innerText="🎉 Correct! +10";
+}else{
+ document.getElementById("guessResult").innerText=
+ "❌ Wrong! Number was "+number;
+}
+
+}
+
+}
+
+
+/* 3 COIN */
+
+function coinGame(){
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🪙 Coin Flip</h2>
+<div class="big" id="coinResult">?</div>
+<button onclick="flipCoin()">FLIP COIN</button>
+`;
+
+window.flipCoin=function(){
+
+let result=Math.random()>0.5?"HEAD":"TAIL";
+
+document.getElementById("coinResult").innerText=result;
+
+addScore(2);
+
+}
+
+}
+
+
+/* 4 DICE */
+
+function diceGame(){
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🎲 Dice Roll</h2>
+<div class="big" id="diceResult">🎲</div>
+<button onclick="rollDice()">ROLL</button>
+`;
+
+window.rollDice=function(){
+
+let n=Math.floor(Math.random()*6)+1;
+
+document.getElementById("diceResult").innerText=n;
+
+addScore(n);
+
+}
+
+}
+
+
+/* 5 REACTION */
+
+function reactionGame(){
+
+document.getElementById("gameArea").innerHTML=`
+<h2>⚡ Reaction Game</h2>
+<p>Press when the button turns green.</p>
+<button id="reactionBtn" onclick="reactionClick()">WAIT...</button>
+`;
+
+let btn=document.getElementById("reactionBtn");
+
+let delay=1000+Math.random()*3000;
+
+window.reactionReady=false;
+
+setTimeout(()=>{
+
+ btn.innerText="CLICK NOW!";
+ btn.style.background="lime";
+ window.reactionReady=true;
+
+},delay);
+
+window.reactionClick=function(){
+
+ if(window.reactionReady){
+   addScore(10);
+   btn.innerText="🎉 +10";
+ }else{
+   btn.innerText="Too early!";
+ }
+
+}
+
+}
+
+
+/* 6 MATH */
+
+function mathGame(){
+
+let a=Math.floor(Math.random()*20)+1;
+let b=Math.floor(Math.random()*20)+1;
+let ans=a+b;
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🧮 Math Quiz</h2>
+<h2>${a} + ${b} = ?</h2>
+<input id="mathAns" type="number">
+<button onclick="checkMath()">Submit</button>
+<p id="mathResult"></p>
+`;
+
+window.checkMath=function(){
+
+let x=Number(document.getElementById("mathAns").value);
+
+if(x===ans){
+ addScore(10);
+ document.getElementById("mathResult").innerText="🎉 Correct +10";
+}else{
+ document.getElementById("mathResult").innerText=
+ "❌ Correct answer: "+ans;
+}
+
+}
+
+}
+
+
+/* 7 COLOR */
+
+function colorGame(){
+
+let colors=["RED","BLUE","GREEN","YELLOW"];
+let correct=colors[Math.floor(Math.random()*colors.length)];
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🎨 Color Game</h2>
+<p>Choose: <b>${correct}</b></p>
+${colors.map(c=>`<button onclick="chooseColor('${c}','${correct}')">${c}</button>`).join("")}
+`;
+
+window.chooseColor=function(c,correct){
+
+if(c===correct){
+ addScore(10);
+ alert("🎉 Correct +10");
+}else{
+ alert("❌ Wrong");
+}
+
+}
+
+}
+
+
+/* 8 MEMORY */
+
+function memoryGame(){
+
+let seq=Math.floor(Math.random()*900)+100;
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🧠 Memory Game</h2>
+<p>Remember this number:</p>
+<div class="big">${seq}</div>
+<p>After 2 seconds it will disappear.</p>
+`;
+
+setTimeout(()=>{
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🧠 Memory Game</h2>
+<p>Enter the number:</p>
+<input id="memoryInput" type="number">
+<button onclick="checkMemory(${seq})">Submit</button>
+`;
+
+},2000);
+
+window.checkMemory=function(n){
+
+let x=Number(document.getElementById("memoryInput").value);
+
+if(x===n){
+ addScore(15);
+ alert("🎉 Amazing! +15");
+}else{
+ alert("❌ Wrong");
+}
+
+}
+
+}
+
+
+/* 9 ROCK PAPER */
+
+function rpsGame(){
+
+document.getElementById("gameArea").innerHTML=`
+<h2>✊ Rock Paper Scissors</h2>
+<button onclick="playRPS('Rock')">✊ Rock</button>
+<button onclick="playRPS('Paper')">📄 Paper</button>
+<button onclick="playRPS('Scissors')">✂️ Scissors</button>
+<p id="rpsResult"></p>
+`;
+
+window.playRPS=function(user){
+
+let choices=["Rock","Paper","Scissors"];
+let computer=choices[Math.floor(Math.random()*3)];
+
+let result="";
+
+if(user===computer){
+ result="Draw!";
+}else if(
+ (user==="Rock"&&computer==="Scissors")||
+ (user==="Paper"&&computer==="Rock")||
+ (user==="Scissors"&&computer==="Paper")
+){
+ addScore(10);
+ result="🎉 You win! +10";
+}else{
+ result="❌ Computer wins";
+}
+
+document.getElementById("rpsResult").innerText=
+"You: "+user+" | Computer: "+computer+" → "+result;
+
+}
+
+}
+
+
+/* 10 LUCKY */
+
+function luckyGame(){
+
+document.getElementById("gameArea").innerHTML=`
+<h2>🍀 Lucky Number</h2>
+<p>Pick a number from 1-5</p>
+
+<button onclick="lucky(1)">1</button>
+<button onclick="lucky(2)">2</button>
+<button onclick="lucky(3)">3</button>
+<button onclick="lucky(4)">4</button>
+<button onclick="lucky(5)">5</button>
+
+<p id="luckyResult"></p>
+`;
+
+window.lucky=function(n){
+
+let luckyNumber=Math.floor(Math.random()*5)+1;
+
+if(n===luckyNumber){
+
+ addScore(20);
+
+ document.getElementById("luckyResult").innerText=
+ "🍀 Lucky! +20 points";
+
+}else{
+
+ document.getElementById("luckyResult").innerText=
+ "Try again! Lucky number was "+luckyNumber;
+
+}
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
